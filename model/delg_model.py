@@ -72,6 +72,13 @@ class Delg(nn.Module):
             # _, S_hat = self.autoencoder(patch_map)
             # recon_loss = F.mse_loss(S_hat, patch_map)  
 
+            # 梯度截断：La/Lr 不回流 ViT backbone
+            local_patch = patch_tokens.detach()
+    
+            p = self.globalmodel.patch_size
+            H = x.shape[2] // p
+            W = x.shape[3] // p
+        
             patch_map = local_patch.transpose(1, 2).reshape(B, D, H, W).contiguous()
             S = self.local_feature_proc(patch_map)            # 1×1 conv + ReLU
             
