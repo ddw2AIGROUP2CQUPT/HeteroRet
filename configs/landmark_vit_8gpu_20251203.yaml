@@ -1,14 +1,12 @@
 # ViT-based DELG configuration
 MODEL:
   TYPE: "vit"
-  NUM_CLASSES: 72296  # 修改！！
+  NUM_CLASSES: 72296
   # NUM_CLASSES: 81313
   HEADS:
     REDUCTION_DIM: 512
-    SCALE: 45          # 修改
-    MARGIN: 0.25       # 修改
-    # SCALE: 30          # 修改
-    # MARGIN: 0.15       # 修改
+    SCALE: 30          # 修改
+    MARGIN: 0.15       # 修改
 
 # ViT specific settings
 VIT:
@@ -24,8 +22,6 @@ BN:
 
 # Training settings
 TRAIN:
-  # DATASET: /home/ubuntu/public-Datasets/hxl/newzzdata_300w/augmented_basedata
-  # SPLIT: /home/ubuntu/public-Datasets/hxl/newzzdata_300w/augmented_basedata/train_list.txt
   DATASET: /home/ubuntu/workplace01/hxl/delg-pytorch/DELG/datasets/data/landmark
   SPLIT: /home/ubuntu/workplace01/hxl/delg-pytorch/DELG/datasets/data/landmark/train_list.txt
   BATCH_SIZE: 256
@@ -35,8 +31,6 @@ TRAIN:
 
 # Testing settings  
 TEST:
-  # DATASET: /home/ubuntu/public-Datasets/hxl/newzzdata_300w/augmented_basedata
-  # SPLIT: /home/ubuntu/public-Datasets/hxl/newzzdata_300w/augmented_basedata/val_list.txt
   DATASET: /home/ubuntu/workplace01/hxl/delg-pytorch/DELG/datasets/data/landmark
   SPLIT: /home/ubuntu/workplace01/hxl/delg-pytorch/DELG/datasets/data/landmark/val_list.txt
   BATCH_SIZE: 128
