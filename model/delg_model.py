@@ -61,7 +61,7 @@ class Delg(nn.Module):
             H = x.shape[2] // p
             W = x.shape[3] // p
             local_patch = patch_tokens.detach()  
-            patch_map = patch_tokens.transpose(1, 2).reshape(B, D, H, W).contiguous()
+            patch_map = local_patch.transpose(1, 2).reshape(B, D, H, W).contiguous()
             patch_map = self.local_feature_proc(patch_map)        # [B, D, H, W]，D 不变
             patch_tokens = patch_map.flatten(2).transpose(1, 2)   # [B, N, D]
             
