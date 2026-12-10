@@ -1,10 +1,10 @@
 MODEL:
   TYPE: resnet
   DEPTH: 101
-  NUM_CLASSES: 72296  # 修改为 72296 类,有72296个图片
+  NUM_CLASSES: 72296  
   HEADS:
     IN_FEAT: 2048
-    REDUCTION_DIM: 512
+    REDUCTION_DIM: 2048
     MARGIN: 0.15
     SCALE: 30
 RESNET:
@@ -27,7 +27,7 @@ OPTIM:
 TRAIN:
   DATASET: /home/ubuntu/public-Datasets/hxl/newzzdata_300w/augmented_basedata  # 保持不变（假设代码支持通用数据集格式）
   SPLIT: /home/ubuntu/public-Datasets/hxl/newzzdata_300w/augmented_basedata/train_list.txt  # 修改为你的训练集标注文件
-  BATCH_SIZE: 256  # 降低批大小以减少显存占用（原 512）
+  BATCH_SIZE: 256  
   IM_SIZE: 512
   EVAL_PERIOD: 100 
 TEST:
@@ -37,7 +37,7 @@ TEST:
   IM_SIZE: 512
 NUM_GPUS: 8
 DATA_LOADER:
-  NUM_WORKERS: 8  #增大，原来=4
+  NUM_WORKERS: 8
 CUDNN:
   BENCHMARK: True
 OUT_DIR: ./output
