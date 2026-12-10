@@ -1,8 +1,7 @@
 # ViT-based DELG configuration
 MODEL:
   TYPE: "vit"
-  NUM_CLASSES: 72296
-  # NUM_CLASSES: 81313
+  NUM_CLASSES: 81313
   HEADS:
     REDUCTION_DIM: 512
     SCALE: 30          # 修改
