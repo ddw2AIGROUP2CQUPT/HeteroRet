@@ -106,7 +106,7 @@ def train_epoch(train_loader, model, loss_fun, optimizer, train_meter, cur_epoch
         optimizer.zero_grad()
         
         # 前向传播
-        _, global_logits, _, local_logits, _ = model(inputs, labels)
+        _, global_logits, _, local_logits, recon_loss = model(inputs, labels)
         
         # 计算两个分支的损失
         desc_loss = loss_fun(global_logits, labels)
