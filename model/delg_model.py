@@ -23,7 +23,7 @@ class Delg(nn.Module):
         super(Delg, self).__init__()
 
         if cfg.MODEL.TYPE.lower() == "vit":
-            from model.vit import ViTBackbone, ViTLocalAttention, LocalFeatureProcessor  # 改：导入新的类
+            from model.vit import ViTBackbone, ViTLocalAttention, LocalFeatureProcessor, AutoEncoder
             self.globalmodel = ViTBackbone()
 
             # 使用新的ViTLocalAttention
@@ -33,6 +33,7 @@ class Delg(nn.Module):
 
             self.desc_cls = Arcface(cfg.MODEL.HEADS.REDUCTION_DIM, cfg.MODEL.NUM_CLASSES)
             self.localmodel = ViTLocalAttention(embed_dim, cfg.MODEL.NUM_CLASSES)
+            self.autoencoder = AutoEncoder(embed_dim)
         else:
             # ResNet分支保持不变
             from model.resnet import ResNet, ResHead
@@ -51,20 +52,27 @@ class Delg(nn.Module):
             B, N, D = patch_tokens.shape
             
             # 全局特征
-            global_feature = self.globalmodel.feature_proj(cls_token)
+            # global_feature = self.globalmodel.feature_proj(cls_token)
+            gem = (patch_tokens.clamp(min=1e-6).pow(3.0).mean(dim=1)).pow(1.0 / 3.0)   # [B, D]
+            global_feature = self.globalmodel.feature_proj(gem)
             global_logits = self.desc_cls(global_feature, targets)
             
             p = self.globalmodel.patch_size
             H = x.shape[2] // p
             W = x.shape[3] // p
+            local_patch = patch_tokens.detach()  
             patch_map = patch_tokens.transpose(1, 2).reshape(B, D, H, W).contiguous()
             patch_map = self.local_feature_proc(patch_map)        # [B, D, H, W]，D 不变
             patch_tokens = patch_map.flatten(2).transpose(1, 2)   # [B, N, D]
             
             # 局部特征：传入targets
             local_logits = self.localmodel(patch_tokens, targets)
+
+            # 重建分支（autoencoder）
+            _, S_hat = self.autoencoder(patch_map)
+            recon_loss = F.mse_loss(S_hat, patch_map)  
             
-            return global_feature, global_logits, patch_tokens, local_logits, None
+            return global_feature, global_logits, patch_tokens, local_logits, recon_loss
         else:
             # ResNet分支保持原逻辑
             global_feature, local_map = self.globalmodel(x)
