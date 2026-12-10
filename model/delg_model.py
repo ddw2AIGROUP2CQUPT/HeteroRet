@@ -53,24 +53,38 @@ class Delg(nn.Module):
             
             # 全局特征
             # global_feature = self.globalmodel.feature_proj(cls_token)
-            gem = (patch_tokens.clamp(min=1e-6).pow(3.0).mean(dim=1)).pow(1.0 / 3.0)   # [B, D]
+            # gem = (patch_tokens.clamp(min=1e-6).pow(3.0).mean(dim=1)).pow(1.0 / 3.0)   # [B, D]
+            # global_feature = self.globalmodel.feature_proj(gem)
+            # global_logits = self.desc_cls(global_feature, targets)
+            
+            # p = self.globalmodel.patch_size
+            # H = x.shape[2] // p
+            # W = x.shape[3] // p
+            # local_patch = patch_tokens.detach()  
+            # patch_map = local_patch.transpose(1, 2).reshape(B, D, H, W).contiguous()
+            # patch_map = self.local_feature_proc(patch_map)        # [B, D, H, W]，D 不变
+            # patch_tokens = patch_map.flatten(2).transpose(1, 2)   # [B, N, D]
+            
+            # # 局部特征：传入targets
+            # local_logits = self.localmodel(patch_tokens, targets)
+
+            # # 重建分支（autoencoder）
+            # _, S_hat = self.autoencoder(patch_map)
+            # recon_loss = F.mse_loss(S_hat, patch_map)  
+
+            patch_map = local_patch.transpose(1, 2).reshape(B, D, H, W).contiguous()
+            S = self.local_feature_proc(patch_map)            # 1×1 conv + ReLU
+            
+            # 全局分支：GeM 在 S 上
+            gem = (S.clamp(min=1e-6).pow(3.0).mean(dim=(2, 3))).pow(1.0 / 3.0)   # [B, D]
             global_feature = self.globalmodel.feature_proj(gem)
             global_logits = self.desc_cls(global_feature, targets)
             
-            p = self.globalmodel.patch_size
-            H = x.shape[2] // p
-            W = x.shape[3] // p
-            local_patch = patch_tokens.detach()  
-            patch_map = local_patch.transpose(1, 2).reshape(B, D, H, W).contiguous()
-            patch_map = self.local_feature_proc(patch_map)        # [B, D, H, W]，D 不变
-            patch_tokens = patch_map.flatten(2).transpose(1, 2)   # [B, N, D]
-            
-            # 局部特征：传入targets
+            # 局部分支：S 同时供 attention 和 autoencoder 用（注意 detach 已在 local_patch 处做）
+            patch_tokens = S.flatten(2).transpose(1, 2)
             local_logits = self.localmodel(patch_tokens, targets)
-
-            # 重建分支（autoencoder）
-            _, S_hat = self.autoencoder(patch_map)
-            recon_loss = F.mse_loss(S_hat, patch_map)  
+            _, S_hat = self.autoencoder(S)
+            recon_loss = F.mse_loss(S_hat, S)
             
             return global_feature, global_logits, patch_tokens, local_logits, recon_loss
         else:
