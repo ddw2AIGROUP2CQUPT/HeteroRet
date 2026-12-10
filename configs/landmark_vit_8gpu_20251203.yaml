@@ -3,7 +3,7 @@ MODEL:
   TYPE: "vit"
   NUM_CLASSES: 81313
   HEADS:
-    REDUCTION_DIM: 2048
+    REDUCTION_DIM: 512
     SCALE: 30          
     MARGIN: 0.15     
 
