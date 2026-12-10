@@ -111,20 +111,20 @@ def train_epoch(train_loader, model, loss_fun, optimizer, train_meter, cur_epoch
         # 计算两个分支的损失
         desc_loss = loss_fun(global_logits, labels)
         att_loss = loss_fun(local_logits, labels)
+        
+        # if cur_epoch <= 5:
+        #     total_loss = desc_loss * 10.0 + att_loss * 2.0  # 全局分支3倍权重！
+        # elif cur_epoch <= 15:
+        #     alpha = (cur_epoch - 5) / 10
+        #     desc_weight = 10.0 - alpha * 4.0
+        #     att_weight = 2.0 + alpha * 3.0
+        #     total_loss = desc_loss * desc_weight + att_loss * att_weight
+        # elif cur_epoch <= 35:
+        #     total_loss = desc_loss * 6.0 + att_loss * 6.0  # 保持全局优势
+        # else:
+        #     total_loss = desc_loss * 5.0 + att_loss * 4.0  # 仍然偏向全局
 
-        # total_loss = att_loss * 1.0
-
-        if cur_epoch <= 5:
-            total_loss = desc_loss * 10.0 + att_loss * 2.0  # 全局分支3倍权重！
-        elif cur_epoch <= 15:
-            alpha = (cur_epoch - 5) / 10
-            desc_weight = 10.0 - alpha * 4.0
-            att_weight = 2.0 + alpha * 3.0
-            total_loss = desc_loss * desc_weight + att_loss * att_weight
-        elif cur_epoch <= 35:
-            total_loss = desc_loss * 6.0 + att_loss * 6.0  # 保持全局优势
-        else:
-            total_loss = desc_loss * 5.0 + att_loss * 4.0  # 仍然偏向全局
+        total_loss = desc_loss + 10.0 * recon_loss + att_loss 
 
         # 添加调试（前几个iteration）
         if cur_iter < 10:
