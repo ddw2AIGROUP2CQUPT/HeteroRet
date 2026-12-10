@@ -80,7 +80,11 @@ class LocalFeatureProcessor(nn.Module):
         #     nn.ReLU(inplace=True)
         # )
 
-        self.local_conv = nn.Conv2d(in_dim, 1024, kernel_size=1, stride=1, padding=0, bias=True)    
+        # self.local_conv = nn.Conv2d(in_dim, 1024, kernel_size=1, stride=1, padding=0, bias=True)    
+        self.local_conv = nn.Sequential(
+            nn.Conv2d(in_dim, in_dim, kernel_size=1, bias=True),
+            nn.ReLU(inplace=True)
+        )
 
         # 初始化
         for m in self.local_conv.modules():
