@@ -80,7 +80,7 @@ class LocalFeatureProcessor(nn.Module):
         #     nn.ReLU(inplace=True)
         # )
 
-        self.local_conv = nn.Conv2d(in_dim, in_dim, kernel_size=1, stride=1, padding=0, bias=True)    
+        self.local_conv = nn.Conv2d(in_dim, 1024, kernel_size=1, stride=1, padding=0, bias=True)    
 
         # 初始化
         for m in self.local_conv.modules():
@@ -107,7 +107,7 @@ class ViTAttentionHead(nn.Module):
         nn.init.constant_(self.fc.bias, 0)
 
     def forward(self, x):
-        x = self.avg_pool(x)
+        x = self.avg_pool(x)    
         x = x.view(x.size(0), -1)
         x = self.fc(x)
         return x
@@ -185,4 +185,16 @@ class ViTLocalAttention(nn.Module):
         logits = logits * scale
         
         return logits
-        
+
+class AutoEncoder(nn.Module):
+    """把共享特征图 S 压缩并重建，用于重建损失 Lr"""
+    def __init__(self, in_dim, bottle_dim=512):
+        super().__init__()
+        self.compress = nn.Conv2d(in_dim, bottle_dim, kernel_size=1, bias=True)
+        self.act = nn.ReLU(inplace=True)
+        self.reconstruct = nn.Conv2d(bottle_dim, in_dim, kernel_size=1, bias=True)
+
+    def forward(self, s):
+        z = self.act(self.compress(s))    # [B, 512, H, W] 局部描述子
+        s_hat = self.reconstruct(z)       # [B, in_dim, H, W] 重建特征图
+        return z, s_hat
