@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+
+# This version requires the use of the vit_with_superglobal.py file
 """ViT-DELG特征提取脚本"""
 
 import sys
