@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+
+# Use this model code during training (training stage)
 """Vision Transformer backbone using timm (robust and compatible)."""
 
 import os
